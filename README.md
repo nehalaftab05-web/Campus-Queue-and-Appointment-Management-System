@@ -1,5 +1,8 @@
 # Campus Queue – Queue Management System (CS3014 Phase 4)
 
+live Figma File: 
+https://www.figma.com/design/K8Frltn9j6GkyPea06eKUw/CS3014-Phase-4-%E2%80%93-Campus-Queue--Sections-5%E2%80%938-?node-id=1-2&t=Iyoo31Swj261VxnQ-1
+
 A working front end for the university queue and appointment system designed in Phases 1–3.
 Students join service queues, track their token live, get notifications and book appointments. Staff call, complete and skip tokens.
 The app is available in English and Urdu (right-to-left).
