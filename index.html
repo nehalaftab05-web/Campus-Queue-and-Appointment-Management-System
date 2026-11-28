@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Queue Management System – Campus Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1F5FAE;--primary-pressed:#173A75;--primary-soft:#E4EDF8;--secondary:#0B6E6E;--bg:#F4F7FB;--surface:#FFFFFF;--text:#1B2433;--muted:#556070;--error:#B3261E;--error-bg:#FDECEA;--success:#176B33;--success-bg:#E6F4EA;--warning:#7A4B00;--warning-bg:#FFF1CC;--disabled-bg:#E3E7ED;--disabled-text:#6B7480;--border:#C9D1DC;--input-border:#737D8C;--divider:#E3E8EF}
+*{box-sizing:border-box}
+body{margin:0;background:#DDE3EC;font:400 16px/1.4 Inter,system-ui,sans-serif;color:var(--text)}
+body.ur{font-family:'Noto Nastaliq Urdu',Inter,serif;line-height:1.9}
+body.ur .btn,body.ur .tabs button,body.ur .chip,body.ur .link{line-height:1.7}
+button,select,input,textarea{font:inherit;color:inherit}
+.dev{max-width:1100px;margin:8px auto 0;padding:6px 12px;font:12px/1.4 Inter,sans-serif;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;direction:ltr}
+.dev button{min-height:32px;border:1px solid var(--border);background:#fff;border-radius:6px;padding:0 10px;cursor:pointer;font:12px Inter,sans-serif}
+.dev button[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary);font-weight:600}
+.phone{width:360px;height:760px;margin:12px auto;background:var(--bg);display:flex;flex-direction:column;border:1px solid var(--border);border-radius:24px;overflow:hidden;position:relative}
+.appbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--divider);min-height:56px}
+.appbar h1{margin:0;font-size:20px;font-weight:600;flex:1}
+.appbar .back{width:44px;height:44px;margin-inline-start:-10px;border:0;background:none;font-size:22px;cursor:pointer}
+.link{background:none;border:0;color:var(--primary);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.content{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.spacer{flex:1}
+h2{font-size:20px;margin:0;font-weight:600}
+p{margin:0}.muted{color:var(--muted);font-size:14px}.err{color:var(--error);font-size:14px}
+.btn{min-height:48px;border-radius:8px;font-weight:600;border:2px solid transparent;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:active{background:var(--primary-pressed)}
+.btn-secondary{background:#fff;border-color:var(--primary);color:var(--primary)}.btn-secondary:active{background:var(--primary-soft)}
+.btn-text{background:none;color:var(--primary);text-decoration:underline}.btn-danger{color:var(--error)}
+.btn[disabled]{background:var(--disabled-bg);color:var(--disabled-text);border-color:var(--disabled-bg);cursor:not-allowed;text-decoration:none}
+.btn-secondary[disabled]{border-color:var(--border)}.btn-text[disabled]{background:none;border-color:transparent}
+.spin{width:16px;height:16px;border:2px dashed currentColor;border-radius:50%;animation:sp 1s linear infinite;display:inline-block}@keyframes sp{to{transform:rotate(360deg)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;text-align:start;width:100%;cursor:pointer}
+.card.closed{background:var(--disabled-bg);color:var(--muted)}.card .row{display:flex;gap:8px;align-items:center}.card b{flex:1}
+.static{cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid}
+.chip::before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.chip.sq::before{border-radius:1px}.chip.tri::before{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.c-ok{background:var(--success-bg);color:var(--success)}.c-closed{background:var(--disabled-bg);color:var(--muted)}.c-wait{background:var(--primary-soft);color:var(--primary)}.c-warn{background:var(--warning-bg);color:var(--warning)}.c-bad{background:var(--error-bg);color:var(--error)}
+.stats{display:flex;gap:12px}.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}.stat small{display:block;font-size:12px;color:var(--muted)}.stat b{font-size:28px}
+.token{background:var(--primary-soft);border:1px solid var(--border);border-radius:12px;padding:12px 16px}.token .big{font-size:40px;font-weight:700;line-height:1.2;direction:ltr;text-align:start}.token.dim{background:var(--disabled-bg)}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--input-border);border-radius:8px;background:#fff}
+.field textarea{min-height:120px;resize:vertical}.field.bad input,.field.bad select,.field.bad textarea{border:2px solid var(--error)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--primary);outline-offset:1px}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}.check input{width:24px;height:24px;flex-shrink:0}
+.banner{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid;font-size:14px}
+.banner.off{background:var(--warning-bg);color:var(--warning)}.banner.bad{background:var(--error-bg);color:var(--error)}.banner::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-radius:50%;flex-shrink:0;margin-top:6px}
+.toast{background:var(--text);color:#fff;border-radius:8px;padding:12px 16px;display:flex;gap:12px;align-items:center;font-size:14px}.toast span{flex:1}.toast button{background:none;border:0;color:var(--primary-soft);font-weight:700;cursor:pointer;min-height:36px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 8px 16px;text-align:center}.empty i{width:56px;height:56px;border-radius:50%;background:var(--primary-soft);border:2px solid var(--primary)}.empty b{font-size:18px}
+.skel{height:84px;border-radius:12px;background:var(--disabled-bg);animation:pulse 1.2s infinite alternate}@keyframes pulse{to{opacity:.5}}
+.tabs{display:flex;background:var(--surface);border-top:1px solid var(--divider)}
+.tabs button{flex:1;border:0;background:none;padding:8px 2px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer;line-height:1.1}
+.tabs button i{width:20px;height:20px;border:2px solid var(--muted);border-radius:6px}.tabs button.on{color:var(--primary);font-weight:700}.tabs button.on i{background:var(--primary);border-color:var(--primary)}
+.seg{display:flex}.seg button{flex:1;min-height:48px;border:1px solid var(--input-border);background:#fff;font-weight:600;cursor:pointer}.seg button.on{background:var(--primary-soft);border:2px solid var(--primary);color:var(--primary)}
+.langbar{align-self:flex-end;width:200px}.langbar button{min-height:40px;font-size:14px}
+.dates{display:flex;gap:8px}.dates button{flex:1;min-height:60px;border:1px solid var(--input-border);border-radius:8px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0}.dates button small{font-size:12px;color:var(--muted)}.dates button b{font-size:20px}
+.dates button.on{background:var(--primary);border-color:var(--primary);color:#fff}.dates button.on small{color:#fff}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slots button{min-height:48px;border:1px solid var(--input-border);border-radius:8px;background:#fff;font-weight:600;cursor:pointer;font-size:13px}.slots button.on{background:var(--primary);color:#fff;border-color:var(--primary)}.slots button[disabled]{background:var(--disabled-bg);color:var(--disabled-text);cursor:not-allowed}
+.notif{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;width:100%;text-align:start;cursor:pointer}.notif.new{background:var(--primary-soft)}.notif i{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted);margin-top:10px;flex-shrink:0}.notif.new i{background:var(--primary);border-color:var(--primary)}
+.nav{display:flex;align-items:center;min-height:52px;padding:0 16px;background:#fff;border:1px solid var(--border);border-radius:12px;width:100%;cursor:pointer;text-align:start;gap:8px}.nav span{flex:1}
+.faq p{padding:0 16px 12px;font-size:14px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-height:56px}.switch span{flex:1;font-size:14px}
+.sw{width:48px;height:28px;border-radius:14px;border:1px solid var(--input-border);background:var(--disabled-bg);position:relative;cursor:pointer;padding:0;flex-shrink:0}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+.sw.on{background:var(--primary);border-color:var(--primary)}.sw.on::after{left:23px;background:#fff}.sw[disabled]{cursor:not-allowed;opacity:.6}
+[dir=rtl] .sw::after{left:auto;right:3px}[dir=rtl] .sw.on::after{right:23px;left:auto}
+.scrim{position:absolute;inset:0;background:rgba(27,36,51,.5);display:flex;z-index:5}.scrim.sheet{align-items:flex-end}.scrim.dlg{align-items:center;justify-content:center}
+.panel{background:#fff;padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}.scrim.sheet .panel{border-radius:16px 16px 0 0}.scrim.dlg .panel{border-radius:16px;width:312px}
+.profile{display:flex;gap:16px;align-items:center}.profile i{width:64px;height:64px;border-radius:50%;background:var(--primary-soft);border:2px solid var(--primary)}
+.sum{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center}.sum .ck{width:48px;height:48px;border-radius:50%;background:var(--success-bg);border:2px solid var(--success);color:var(--success);font-size:24px;display:flex;align-items:center;justify-content:center}.sum .kv{display:flex;width:100%}.sum .kv span{flex:1;color:var(--muted);font-size:14px}
+.splash{align-items:center;text-align:center;gap:16px;padding-top:70px}.logo{width:96px;height:96px;border-radius:24px;background:var(--primary-soft);border:2px solid var(--primary);color:var(--primary);font:700 44px Inter;display:flex;align-items:center;justify-content:center}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.desk{max-width:1100px;margin:12px auto;background:var(--bg);border:1px solid var(--border);border-radius:12px;min-height:640px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{display:flex;gap:24px;align-items:center;padding:10px 24px;background:#fff;border-bottom:1px solid var(--divider);flex-wrap:wrap}.top h1{font-size:20px;margin:0;display:flex;gap:12px;align-items:center}.top .btn{width:auto;padding:0 16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;padding:0 4px;cursor:pointer;font-size:14px;color:var(--muted)}.tab.on{color:var(--primary);font-weight:700;border-color:var(--primary)}
+.body{display:flex;gap:24px;padding:24px;flex:1}.left{width:300px;display:flex;flex-direction:column;gap:12px}.right{flex:1;display:flex;flex-direction:column;gap:10px}
+.trow{display:flex;gap:8px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 16px;align-items:center}.trow>*:nth-child(1){width:100px;font-weight:600}.trow>*:nth-child(2){flex:1}.trow>*:nth-child(3){width:130px;font-size:14px;color:var(--muted)}.thead{background:var(--primary-soft);font-size:12px;font-weight:600}
+.btns{display:flex;gap:8px}
+.sr{position:absolute;left:-9999px}
+@media(max-width:480px){.phone{width:100%;height:calc(100vh - 8px);margin:0;border:0;border-radius:0}.body{flex-direction:column}.left{width:auto}.desk{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="dev" role="group" aria-label="Demo controls (not part of the app design)">
+  <b>Demo controls:</b>
+  <button id="d-clock" aria-pressed="false">Demo clock 10:30 AM</button>
+  <span id="d-time"></span>
+  <button id="d-off" aria-pressed="false">Simulate offline</button>
+  <button id="d-srv" aria-pressed="false">Simulate server error</button>
+  <button id="d-exp">Expire session</button>
+  <button id="d-rst">Reset demo data</button>
+  <span>Test logins: README.md</span>
+</div>
+<main id="app"></main>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+'use strict';
+/* ================= data layer: localStorage (shared) + sessionStorage (per tab) ================= */
+const LS = 'cq_state_v2', SS = 'cq_session_v2', TICK = 15000;
+const USERS = {
+  '24F-0518': { pw: 'queue1234', role: 'student', name: 'Nehal' }, '24F-0522': { pw: 'queue1234', role: 'student', name: 'Student 0522' },
+  '24F-0664': { pw: 'queue1234', role: 'student', name: 'Student 0664' }, '24F-1234': { pw: 'queue1234', role: 'student', name: 'Areeba' },
+  'STAFF01': { pw: 'staff1234', role: 'staff', name: 'Kamran', service: 'fee' }
+};
+const SERVICES = [
+  { id: 'fee', name: 'Fee Office', prefix: 'F', open: 8, close: 16 },
+  { id: 'academic', name: 'Academic Office', prefix: 'A', open: 9, close: 15 },
+  { id: 'admission', name: 'Admission Office', prefix: 'D', open: 13, close: 16 }
+];
+const REASONS = { fee: ['Fee payment', 'Instalment request', 'Fee certificate'], academic: ['Transcript request', 'Course registration', 'Certificate request'], admission: ['Admission enquiry', 'Document submission'] };
+const TIMES = ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM', '1:00 PM'];
+const todayAt = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); };
+function seed() {
+  const mk = (service, no, status, reason, h, m) => ({ id: service + no, service, no, label: SERVICES.find(s => s.id === service).prefix + '-' + String(no).padStart(2, '0'), student: 'other', status, reason, ms: todayAt(h, m) });
+  const tokens = [mk('fee', 8, 'serving', 'Fee payment', 10, 18), mk('fee', 9, 'waiting', 'Fee payment', 10, 21), mk('fee', 10, 'waiting', 'Instalment request', 10, 24), mk('fee', 11, 'waiting', 'Fee payment', 10, 27), mk('fee', 12, 'waiting', 'Fee certificate', 10, 30), mk('fee', 13, 'waiting', 'Fee payment', 10, 33), mk('academic', 3, 'serving', 'Transcript request', 9, 50)];
+  for (let i = 4; i <= 10; i++) tokens.push(mk('academic', i, 'waiting', REASONS.academic[i % 3], 10, 10 + i));
+  return { manual: {}, next: { fee: 14, academic: 11, admission: 1 }, tokens, appts: [], nextAppt: 2041, notifs: [], reports: [], settings: { lang: 'en', alerts: true }, base: { served: 24, skipped: 3 }, updated: Date.now(), lastTick: Date.now(), clock: 'real', demoBase: 0, demoStart: 0, staffAt: 0 };
+}
+let S = load();
+function load() { try { const v = JSON.parse(localStorage.getItem(LS)); if (v && v.tokens && v.lastTick) return v; } catch (e) {} const s = seed(); try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {} return s; }
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+const getSession = () => { try { return JSON.parse(sessionStorage.getItem(SS)); } catch (e) { return null; } };
+const setSession = v => { try { v ? sessionStorage.setItem(SS, JSON.stringify(v)) : sessionStorage.removeItem(SS); } catch (e) {} };
+let SESSION = getSession();
+window.addEventListener('storage', e => { if (e.key === LS) { S = load(); render(); } });
+
+/* ================= clock and opening hours ================= */
+const nowD = () => S.clock === 'demo' ? new Date(S.demoBase + (Date.now() - S.demoStart)) : new Date();
+const inHours = id => { const s = svc(id), d = nowD(), h = d.getHours() + d.getMinutes() / 60; return h >= s.open && h < s.close; };
+const isOpen = id => !S.manual[id] && inHours(id);
+
+/* ================= i18n: full Urdu ================= */
+const UR = {
+'English': 'English', 'اردو': 'اردو',
+'Queue Management System': 'قطار مینجمنٹ سسٹم', 'Services, queues and appointments in one place': 'خدمات، قطاریں اور اپائنٹمنٹس ایک ہی جگہ', 'Get Started': 'شروع کریں',
+'Consent': 'رضامندی', 'How your data is used': 'آپ کا ڈیٹا کیسے استعمال ہوتا ہے',
+'Queue Management System stores your roll number, the tokens you join and your appointments so staff can serve you in order.': 'قطار مینجمنٹ سسٹم آپ کا رول نمبر، آپ کے ٹوکن اور اپائنٹمنٹس محفوظ کرتا ہے تاکہ عملہ آپ کو ترتیب سے خدمت فراہم کر سکے۔',
+'Your data is used only for queue management at the university and is not shared outside it.': 'آپ کا ڈیٹا صرف یونیورسٹی میں قطار کے انتظام کے لیے استعمال ہوتا ہے اور اس سے باہر شیئر نہیں کیا جاتا۔',
+'You can stop using the service at any time.': 'آپ کسی بھی وقت اس سروس کا استعمال بند کر سکتے ہیں۔',
+'I agree to the use of my data': 'میں اپنے ڈیٹا کے استعمال سے اتفاق کرتا/کرتی ہوں',
+'Please review and accept the required consent to continue.': 'جاری رکھنے کے لیے براہِ کرم ضروری رضامندی پڑھ کر قبول کریں۔',
+'Agree and Continue': 'اتفاق کریں اور جاری رکھیں', 'Decline': 'انکار کریں',
+'Log In': 'لاگ ان', 'Log in': 'لاگ ان کریں', 'Log in to continue': 'جاری رکھنے کے لیے لاگ ان کریں',
+'University ID': 'یونیورسٹی آئی ڈی', 'e.g. 24F-1234': 'مثلاً 24F-1234', 'Use your roll number.': 'اپنا رول نمبر استعمال کریں۔',
+'Password': 'پاس ورڈ', 'Enter password': 'پاس ورڈ درج کریں', 'Forgot password?': 'پاس ورڈ بھول گئے؟',
+'Enter your university ID.': 'اپنی یونیورسٹی آئی ڈی درج کریں۔', 'Enter your ID like 24F-1234.': 'اپنی آئی ڈی اس طرح درج کریں: 24F-1234۔', 'Password is required.': 'پاس ورڈ لازمی ہے۔',
+'The ID or password is incorrect. Try again.': 'آئی ڈی یا پاس ورڈ غلط ہے۔ دوبارہ کوشش کریں۔',
+'Couldn’t connect. Check your internet and try again.': 'کنکشن نہیں ہو سکا۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔',
+'Reset password': 'پاس ورڈ ری سیٹ کریں', 'Enter your university ID and we will send reset instructions to your university email.': 'اپنی یونیورسٹی آئی ڈی درج کریں، ہم آپ کی یونیورسٹی ای میل پر ری سیٹ ہدایات بھیج دیں گے۔',
+'Send reset link': 'ری سیٹ لنک بھیجیں', 'Back to Log in': 'لاگ ان پر واپس جائیں', 'Check your email': 'اپنی ای میل چیک کریں',
+'If {0} is registered, reset instructions have been sent to its university email. The link works for 30 minutes.': 'اگر {0} رجسٹرڈ ہے تو اس کی یونیورسٹی ای میل پر ری سیٹ ہدایات بھیج دی گئی ہیں۔ لنک 30 منٹ تک کام کرے گا۔',
+'Couldn’t send the reset link. Check your connection and try again.': 'ری سیٹ لنک نہیں بھیجا جا سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+'Services': 'خدمات', 'My Queue': 'میری قطار', 'Appointments': 'اپائنٹمنٹس', 'Activity': 'سرگرمی', 'Profile & Help': 'پروفائل اور مدد',
+'Choose a service': 'سروس منتخب کریں', 'Join a Queue': 'قطار میں شامل ہوں', 'Join Queue': 'قطار میں شامل ہوں', 'Your token': 'آپ کا ٹوکن',
+'{0} people ahead · {1}': '{0} افراد آگے · {1}',
+'Fee Office': 'فیس آفس', 'Academic Office': 'اکیڈمک آفس', 'Admission Office': 'ایڈمیشن آفس',
+'Open': 'کھلا', 'Closed': 'بند', 'Waiting': 'انتظار میں', 'Almost your turn': 'آپ کی باری قریب', 'Being served': 'خدمت جاری', 'Served': 'مکمل', 'Skipped': 'چھوڑ دیا گیا', 'Cancelled': 'منسوخ', 'Upcoming': 'آنے والی',
+'Open · {0}': 'کھلا · {0}', 'Closed · Opens {0}': 'بند · {0} پر کھلے گا', 'Closed · Opens tomorrow {0}': 'بند · کل {0} پر کھلے گا', 'Closed · Closed by staff': 'بند · عملے نے بند کیا ہے',
+'{0} waiting': '{0} انتظار میں', 'Last update: {0}': 'آخری اپ ڈیٹ: {0}',
+'No services open right now.': 'اس وقت کوئی سروس کھلی نہیں ہے۔', 'Opening hours: {0}': 'اوقاتِ کار: {0}', 'Try again': 'دوبارہ کوشش کریں',
+'Loading services…': 'خدمات لوڈ ہو رہی ہیں…', 'Couldn’t load services. Try again.': 'خدمات لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔', 'Check your connection. Nothing was changed.': 'اپنا کنکشن چیک کریں۔ کچھ تبدیل نہیں ہوا۔',
+'Offline? Showing last saved information.': 'آف لائن؟ آخری محفوظ معلومات دکھائی جا رہی ہیں۔',
+'Open — Queue available.': 'کھلا ہے — قطار دستیاب ہے۔', 'Closed — Opens {0}.': 'بند ہے — {0} پر کھلے گا۔', 'Closed — Opens tomorrow {0}.': 'بند ہے — کل {0} پر کھلے گا۔', 'Closed — Closed by staff.': 'بند ہے — عملے نے بند کیا ہے۔',
+'People ahead': 'آگے افراد', 'Estimated wait': 'متوقع انتظار', '{0} min': '{0} منٹ', 'Book Appointment': 'اپائنٹمنٹ بک کریں', 'View Live Queue': 'لائیو قطار دیکھیں',
+'Queue information couldn’t load. Try again.': 'قطار کی معلومات لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔',
+'Live Queue': 'لائیو قطار', 'Now serving': 'اب خدمت جاری', 'Position {0}': 'نمبر {0}',
+'{0} people ahead · Estimated wait: {1} min · Last updated {2}': '{0} افراد آگے · متوقع انتظار: {1} منٹ · آخری اپ ڈیٹ {2}',
+'No students waiting right now.': 'اس وقت کوئی طالب علم انتظار میں نہیں۔', 'You would be next in line.': 'آپ قطار میں اگلے ہوں گے۔',
+'Offline — showing last saved queue information.': 'آف لائن — آخری محفوظ قطار کی معلومات دکھائی جا رہی ہیں۔', 'Couldn’t update the queue. Try again.': 'قطار اپ ڈیٹ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+'Join the {0} queue?': '{0} کی قطار میں شامل ہوں؟', 'Reason for visit': 'آنے کی وجہ', 'Select a reason ▾': 'وجہ منتخب کریں ▾', 'Choose a reason for visit to continue.': 'جاری رکھنے کے لیے آنے کی وجہ منتخب کریں۔',
+'Confirm': 'تصدیق کریں', 'Cancel': 'منسوخ کریں', '{0} people ahead · Estimated wait {1} min': '{0} افراد آگے · متوقع انتظار {1} منٹ',
+'You’re offline. Reconnect to join the queue.': 'آپ آف لائن ہیں۔ قطار میں شامل ہونے کے لیے دوبارہ کنیکٹ کریں۔',
+'{0} has just closed, so you can’t join. Book an appointment instead.': '{0} ابھی بند ہوا ہے، اس لیے آپ شامل نہیں ہو سکتے۔ اس کی بجائے اپائنٹمنٹ بک کریں۔',
+'Couldn’t join the queue. Check your connection and try again.': 'قطار میں شامل نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+'You already have token {0} at {1}. Cancel it to join another queue.': 'آپ کے پاس {1} میں پہلے سے ٹوکن {0} موجود ہے۔ دوسری قطار میں شامل ہونے کے لیے اسے منسوخ کریں۔',
+'Fee payment': 'فیس کی ادائیگی', 'Instalment request': 'قسط کی درخواست', 'Fee certificate': 'فیس سرٹیفکیٹ', 'Transcript request': 'ٹرانسکرپٹ کی درخواست', 'Course registration': 'کورس رجسٹریشن', 'Certificate request': 'سرٹیفکیٹ کی درخواست', 'Admission enquiry': 'داخلہ سے متعلق معلومات', 'Document submission': 'دستاویزات جمع کرانا',
+'Notifications': 'اطلاعات', 'Notifications ({0})': 'اطلاعات ({0})', 'Loading your token…': 'آپ کا ٹوکن لوڈ ہو رہا ہے…', 'Couldn’t load your token. Try again.': 'آپ کا ٹوکن لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
+'It is your turn.': 'آپ کی باری ہے۔', 'Please go to the {0} counter now.': 'براہِ کرم اب {0} کے کاؤنٹر پر جائیں۔', 'Your position: {0}.': 'آپ کا نمبر: {0}۔',
+'Alert me when it is almost my turn': 'میری باری قریب ہو تو مجھے اطلاع دیں', 'On': 'آن', 'Off': 'آف', 'Notifications are disabled in your device settings.': 'آپ کے ڈیوائس کی سیٹنگز میں اطلاعات بند ہیں۔',
+'Last updated {0}': 'آخری اپ ڈیٹ {0}', 'Refresh': 'تازہ کریں', 'Cancel Token': 'ٹوکن منسوخ کریں', 'You’ve been served.': 'آپ کی خدمت مکمل ہو گئی۔', 'Go to Services': 'خدمات پر جائیں',
+'Your token was skipped.': 'آپ کا ٹوکن چھوڑ دیا گیا۔', 'The counter called your number and you were not there. You can join the queue again.': 'کاؤنٹر نے آپ کا نمبر پکارا مگر آپ موجود نہیں تھے۔ آپ دوبارہ قطار میں شامل ہو سکتے ہیں۔',
+'You have no active token.': 'آپ کے پاس کوئی فعال ٹوکن نہیں ہے۔', 'Join a queue from Services to get one.': 'ٹوکن لینے کے لیے خدمات میں سے کسی قطار میں شامل ہوں۔',
+'Cancel token {0}?': 'ٹوکن {0} منسوخ کریں؟', 'You will lose your place in the queue. You can join again, but you will get a new token at the end.': 'آپ قطار میں اپنی جگہ کھو دیں گے۔ آپ دوبارہ شامل ہو سکتے ہیں مگر آپ کو آخر میں نیا ٹوکن ملے گا۔', 'Keep Token': 'ٹوکن رکھیں',
+'Token {0} issued. You are in the queue.': 'ٹوکن {0} جاری ہو گیا۔ آپ قطار میں ہیں۔', 'Undo': 'واپس کریں', 'Token {0} cancelled.': 'ٹوکن {0} منسوخ ہو گیا۔', 'Your turn alert is on.': 'آپ کی باری کا الرٹ آن ہے۔', 'Your turn alert is off.': 'آپ کی باری کا الرٹ آف ہے۔',
+'All notifications marked as read.': 'تمام اطلاعات پڑھی ہوئی نشان زد ہو گئیں۔', 'Settings saved.': 'ترتیبات محفوظ ہو گئیں۔', 'Your report has been submitted.': 'آپ کی رپورٹ جمع ہو گئی ہے۔', 'You have been logged out.': 'آپ لاگ آؤٹ ہو گئے ہیں۔',
+'Retry': 'دوبارہ', 'You’re offline. Reconnect and try again.': 'آپ آف لائن ہیں۔ دوبارہ کنیکٹ کریں اور کوشش کریں۔', 'Couldn’t reach the server. Check your connection.': 'سرور سے رابطہ نہیں ہو سکا۔ اپنا کنکشن چیک کریں۔', 'Action undone.': 'عمل واپس ہو گیا۔',
+'No notifications yet.': 'ابھی کوئی اطلاع نہیں۔', 'Couldn’t load notifications. Try again.': 'اطلاعات لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔', 'Mark all as read': 'سب کو پڑھا ہوا نشان زد کریں', 'New': 'نیا',
+'Welcome to Queue Management System': 'قطار مینجمنٹ سسٹم میں خوش آمدید', 'Join a queue from Services or book an appointment.': 'خدمات سے قطار میں شامل ہوں یا اپائنٹمنٹ بک کریں۔',
+'Estimated wait is people ahead × 3 minutes.': 'متوقع انتظار = آگے افراد × 3 منٹ۔', 'You can turn alerts on or off in Settings.': 'آپ ترتیبات میں الرٹس آن یا آف کر سکتے ہیں۔',
+'Your turn is almost here': 'آپ کی باری قریب ہے', 'Token {0} · {1}': 'ٹوکن {0} · {1}', 'Token {0} issued': 'ٹوکن {0} جاری ہوا', '{0} · joined the queue': '{0} · قطار میں شامل ہوئے',
+'It is your turn': 'آپ کی باری ہے', 'Your token was skipped': 'آپ کا ٹوکن چھوڑ دیا گیا', 'Appointment {0} booked': 'اپائنٹمنٹ {0} بک ہو گئی', 'Your token {0} was served': 'آپ کا ٹوکن {0} مکمل ہوا',
+'Book Appointment ': 'اپائنٹمنٹ بک کریں', 'Choose a date': 'تاریخ منتخب کریں', 'Choose a time': 'وقت منتخب کریں', 'Booked': 'بک ہو چکا', 'Selected: {0}, {1}.': 'منتخب: {0}، {1}۔',
+'Confirm Appointment': 'اپائنٹمنٹ کی تصدیق کریں', 'You’re offline. Reconnect to book.': 'آپ آف لائن ہیں۔ بک کرنے کے لیے دوبارہ کنیکٹ کریں۔', 'Couldn’t load time slots. Try again.': 'وقت کے خانے لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔',
+'Loading time slots…': 'وقت کے خانے لوڈ ہو رہے ہیں…', 'No slots on this date.': 'اس تاریخ پر کوئی وقت دستیاب نہیں۔', 'Choose another date.': 'کوئی اور تاریخ منتخب کریں۔', 'That time was just booked. Choose another slot.': 'یہ وقت ابھی بک ہو گیا۔ کوئی اور وقت منتخب کریں۔', 'Please wait…': 'براہِ کرم انتظار کریں…',
+'Appointment Summary': 'اپائنٹمنٹ کا خلاصہ', 'Appointment confirmed': 'اپائنٹمنٹ کی تصدیق ہو گئی', 'Service': 'سروس', 'Date': 'تاریخ', 'Time': 'وقت', 'Reference': 'حوالہ نمبر', 'Done': 'مکمل',
+'Tokens': 'ٹوکن', 'No activity yet.': 'ابھی کوئی سرگرمی نہیں۔', 'Report a Problem': 'مسئلہ رپورٹ کریں', 'Couldn’t load activity. Try again.': 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+'Select a service ▾': 'سروس منتخب کریں ▾', 'Describe the problem': 'مسئلہ بیان کریں', 'Type what went wrong': 'بتائیں کیا غلط ہوا', 'Send Report': 'رپورٹ بھیجیں', 'Choose the service this is about.': 'وہ سروس منتخب کریں جس کے بارے میں یہ ہے۔',
+'Describe the problem before submitting.': 'جمع کرانے سے پہلے مسئلہ بیان کریں۔', 'Couldn’t send your report. Your text is still here. Try again.': 'آپ کی رپورٹ نہیں بھیجی جا سکی۔ آپ کا متن یہیں موجود ہے۔ دوبارہ کوشش کریں۔',
+'You’re offline. Reconnect to send your report.': 'آپ آف لائن ہیں۔ رپورٹ بھیجنے کے لیے دوبارہ کنیکٹ کریں۔', 'Thank you.': 'شکریہ۔', 'Our staff will review your report.': 'ہمارا عملہ آپ کی رپورٹ کا جائزہ لے گا۔', 'Back to Profile': 'پروفائل پر واپس جائیں',
+'Roll number: {0}': 'رول نمبر: {0}', 'Settings': 'ترتیبات', 'Help / FAQ': 'مدد / عمومی سوالات', 'Log out': 'لاگ آؤٹ', 'Are you sure you want to log out?': 'کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟', 'Stay logged in': 'لاگ ان رہیں',
+'Language': 'زبان', 'Turn alerts on or off': 'الرٹس آن یا آف کریں', 'Save Changes': 'تبدیلیاں محفوظ کریں',
+'Search help': 'مدد تلاش کریں', 'No results found.': 'کوئی نتیجہ نہیں ملا۔', 'Try another keyword.': 'کوئی اور لفظ آزمائیں۔',
+'How do I join a queue?': 'میں قطار میں کیسے شامل ہوں؟', 'Open Services, choose an open office, tap Join Queue, pick your reason for visit and confirm. You will get a token number.': 'خدمات کھولیں، کوئی کھلا دفتر منتخب کریں، قطار میں شامل ہوں پر ٹیپ کریں، آنے کی وجہ چنیں اور تصدیق کریں۔ آپ کو ایک ٹوکن نمبر ملے گا۔',
+'What does Estimated wait mean?': 'متوقع انتظار کا کیا مطلب ہے؟', 'It is the number of people ahead of you multiplied by 3 minutes. It is a guide, not a promise.': 'یہ آپ سے آگے لوگوں کی تعداد کو 3 منٹ سے ضرب دینے پر آتا ہے۔ یہ اندازہ ہے، وعدہ نہیں۔',
+'How do I cancel my token?': 'میں اپنا ٹوکن کیسے منسوخ کروں؟', 'Go to My Queue and tap Cancel Token, then confirm. You will lose your place and must join again.': 'میری قطار میں جائیں، ٹوکن منسوخ کریں پر ٹیپ کریں اور تصدیق کریں۔ آپ اپنی جگہ کھو دیں گے اور دوبارہ شامل ہونا ہوگا۔',
+'How do I book an appointment?': 'میں اپائنٹمنٹ کیسے بک کروں؟', 'Open Services, choose an office, tap Book Appointment, pick a date and time and confirm.': 'خدمات کھولیں، دفتر منتخب کریں، اپائنٹمنٹ بک کریں پر ٹیپ کریں، تاریخ اور وقت چنیں اور تصدیق کریں۔',
+'Who do I contact for help?': 'مدد کے لیے میں کس سے رابطہ کروں؟', 'Tap Report a Problem and describe what went wrong. Office staff will review it.': 'مسئلہ رپورٹ کریں پر ٹیپ کریں اور بتائیں کیا غلط ہوا۔ دفتر کا عملہ اس کا جائزہ لے گا۔',
+'Queue Management – Staff': 'قطار مینجمنٹ – عملہ', 'Queue Control': 'قطار کنٹرول', 'Daily Summary': 'روزانہ خلاصہ', 'Close Service': 'سروس بند کریں', 'Reopen Service': 'سروس دوبارہ کھولیں', 'Log Out': 'لاگ آؤٹ',
+'Complete': 'مکمل کریں', 'Skip': 'چھوڑ دیں', 'Call Next': 'اگلے کو بلائیں', '{0} students waiting': '{0} طلبہ انتظار میں',
+'Call Next moves the first waiting student to Now serving. Complete marks the current student as served.': 'اگلے کو بلائیں پہلے انتظار کرنے والے طالب علم کو "اب خدمت جاری" میں لاتا ہے۔ مکمل کریں موجودہ طالب علم کو مکمل نشان زد کرتا ہے۔',
+'Waiting list': 'انتظار کی فہرست', 'Token': 'ٹوکن', 'Waiting since': 'انتظار کا آغاز', 'No students waiting.': 'کوئی طالب علم انتظار میں نہیں۔', 'This service is closed.': 'یہ سروس بند ہے۔',
+'Offline. Showing last saved list. Call Next, Complete and Skip are paused until you reconnect.': 'آف لائن۔ آخری محفوظ فہرست دکھائی جا رہی ہے۔ دوبارہ کنیکٹ ہونے تک اگلے کو بلائیں، مکمل کریں اور چھوڑ دیں بند ہیں۔',
+'Couldn’t update the queue. Showing last saved list.': 'قطار اپ ڈیٹ نہیں ہو سکی۔ آخری محفوظ فہرست دکھائی جا رہی ہے۔', 'No one is being served': 'کسی کی خدمت جاری نہیں', '{0} · Reason: {1}': '{0} · وجہ: {1}',
+'Skip token {0}?': 'ٹوکن {0} چھوڑ دیں؟', 'The student will be notified and the token removed from the queue.': 'طالب علم کو اطلاع دی جائے گی اور ٹوکن قطار سے ہٹا دیا جائے گا۔', 'Skip Token': 'ٹوکن چھوڑیں',
+'Close {0} service?': '{0} کی سروس بند کریں؟', 'Students will no longer be able to join this queue.': 'طلبہ اس قطار میں شامل نہیں ہو سکیں گے۔',
+'Token {0} marked as served.': 'ٹوکن {0} مکمل نشان زد ہو گیا۔', 'Token {0} skipped.': 'ٹوکن {0} چھوڑ دیا گیا۔', 'Now serving {0}. Student notified.': 'اب {0} کی باری ہے۔ طالب علم کو اطلاع دے دی گئی۔', 'Service closed.': 'سروس بند ہو گئی۔', 'Service reopened.': 'سروس دوبارہ کھل گئی۔',
+'Today – {0}': 'آج – {0}', "Couldn’t load daily summary. Try again.": 'روزانہ خلاصہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'Back to Queue Control': 'قطار کنٹرول پر واپس جائیں',
+'Outside opening hours ({0}). The queue is closed.': 'اوقاتِ کار ({0}) سے باہر۔ قطار بند ہے۔',
+'Your session has ended. Log in again to continue.': 'آپ کا سیشن ختم ہو گیا ہے۔ جاری رکھنے کے لیے دوبارہ لاگ ان کریں۔', 'Your token and appointments stay on your account.': 'آپ کا ٹوکن اور اپائنٹمنٹس آپ کے اکاؤنٹ میں محفوظ رہتے ہیں۔',
+'Something went wrong on our side. Please try again in a moment.': 'ہماری طرف سے کوئی مسئلہ ہو گیا۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔',
+'Book an appointment instead': 'اس کی بجائے اپائنٹمنٹ بک کریں', 'Language switch': 'زبان تبدیل کریں', '{0} · {1}': '{0} · {1}'
+};
+const lang = () => S.settings.lang;
+const MISSING = new Set(); window.__missing = MISSING;
+const t = (s, ...a) => { let r = s; if (lang() === 'ur') { if (UR[s]) r = UR[s]; else if (/[A-Za-z]{3}/.test(s.replace(/\{\d\}/g, ''))) MISSING.add(s); } return r.replace(/\{(\d)\}/g, (m, i) => a[i]); };
+const rtl = () => lang() === 'ur';
+const LOC = () => rtl() ? 'ur-PK-u-nu-latn' : 'en';
+function fmtT(h24, m) { const h12 = h24 % 12 || 12, mm = String(m).padStart(2, '0'); if (!rtl()) return `${h12}:${mm} ${h24 < 12 ? 'AM' : 'PM'}`; const p = h24 < 12 ? 'صبح' : h24 < 15 ? 'دوپہر' : h24 < 17 ? 'سہ پہر' : 'شام'; return `${h12}:${mm} ${p}`; }
+const fmtMs = ms => { const d = new Date(ms); return fmtT(d.getHours(), d.getMinutes()); };
+function fmtSlot(str) { const m = /^(\d+):(\d+) (AM|PM)$/.exec(str); let h = +m[1] % 12; if (m[3] === 'PM') h += 12; return fmtT(h, +m[2]); }
+const hoursText = s => fmtT(s.open, 0) + ' – ' + fmtT(s.close, 0);
+const ltr = x => `<span class="ltr">${esc(x)}</span>`;
+
+/* ================= ui state ================= */
+const UI = { route: 'splash', p: {}, overlay: null, loading: false, toast: null, net: null, consent: false, consentErr: false, f: {}, err: {}, tab: 'tokens', faqOpen: null, expired: false, lastFocus: null, bookDate: 0, bookSlot: null, joinErr: null, lastNotif: undefined };
+const $app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const svc = id => SERVICES.find(s => s.id === id);
+const svcName = id => t(svc(id).name);
+const user = () => SESSION && USERS[SESSION.id];
+const myTokens = () => S.tokens.filter(x => SESSION && x.student === SESSION.id);
+const activeToken = () => myTokens().find(x => x.status === 'waiting' || x.status === 'serving');
+const ahead = tk => S.tokens.filter(x => x.service === tk.service && x.status === 'waiting' && x.no < tk.no).length;
+const waitMin = tk => ahead(tk) * 3;
+function statusOf(tk) { if (tk.status === 'serving') return [t('Being served'), 'c-ok', '']; if (tk.status === 'waiting') return ahead(tk) <= 1 ? [t('Almost your turn'), 'c-warn', 'tri'] : [t('Waiting'), 'c-wait', ''];
+  return { served: [t('Served'), 'c-ok', 'sq'], skipped: [t('Skipped'), 'c-warn', 'sq'], cancelled: [t('Cancelled'), 'c-bad', 'sq'] }[tk.status]; }
+const chip = (label, cls, shape) => `<span class="chip ${cls} ${shape || ''}">${esc(label)}</span>`;
+const svcChip = id => isOpen(id) ? chip(t('Open'), 'c-ok') : chip(t('Closed'), 'c-closed', 'sq');
+const offline = () => UI.net === 'offline';
+const serverErr = () => UI.net === 'server';
+function closedText(id, form) { // form: 'card' | 'detail'
+  const s = svc(id), d = nowD(), h = d.getHours() + d.getMinutes() / 60;
+  const key = S.manual[id] ? 'Closed · Closed by staff' : h < s.open ? 'Closed · Opens {0}' : 'Closed · Opens tomorrow {0}';
+  const k2 = form === 'detail' ? key.replace('Closed · ', 'Closed — ').replace('Closed — Closed by staff', 'Closed — Closed by staff') + '.' : key;
+  return t(form === 'detail' ? k2 : key, fmtT(s.open, 0));
+}
+
+/* ================= notifications ================= */
+function notify(student, tk, ta, sk, sa) {
+  S.notifs.unshift({ id: Date.now() + Math.random(), student, tk, ta: ta || [], sk, sa: sa || [], ms: Date.now(), read: false });
+  if (SESSION && SESSION.id === student && S.settings.alerts && 'Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification(notifTitle(S.notifs[0]), { body: notifSub(S.notifs[0]) }); } catch (e) {} }
+}
+const arg = a => typeof a === 'string' && a.startsWith('$svc:') ? svcName(a.slice(5)) : a;
+const notifTitle = n => t(n.tk, ...n.ta.map(arg));
+const notifSub = n => t(n.sk, ...n.sa.map(arg)) + ' · ' + fmtMs(n.ms);
+function ensureWelcome(id) { if (S.notifs.some(n => n.student === id && n.tk === 'Welcome to Queue Management System')) return; const ms = Date.now();
+  S.notifs.unshift({ id: ms + 2, student: id, tk: 'Welcome to Queue Management System', ta: [], sk: 'Join a queue from Services or book an appointment.', sa: [], ms, read: false }, { id: ms + 1, student: id, tk: 'Estimated wait is people ahead × 3 minutes.', ta: [], sk: 'You can turn alerts on or off in Settings.', sa: [], ms: ms - 1000, read: false }); }
+const unreadCount = () => SESSION ? S.notifs.filter(n => n.student === SESSION.id && !n.read).length : 0;
+function checkAlmost(service) { S.tokens.filter(x => x.service === service && x.status === 'waiting' && x.student !== 'other' && ahead(x) <= 1 && !x.almost).forEach(x => { x.almost = true; notify(x.student, 'Your turn is almost here', [], 'Token {0} · {1}', [x.label, '$svc:' + service]); }); }
+
+/* ================= live queue simulation (stands in for real office traffic) ================= */
+function simService(id) {
+  const q = S.tokens.filter(x => x.service === id); const cur = q.find(x => x.status === 'serving');
+  if (cur && Math.random() < 0.3) { cur.status = cur.student === 'other' && Math.random() < 0.12 ? 'skipped' : 'served'; if (cur.student !== 'other') notify(cur.student, 'Your token {0} was served', [cur.label], 'Token {0} · {1}', [cur.label, '$svc:' + id]); }
+  if (!S.tokens.some(x => x.service === id && x.status === 'serving')) { const nx = q.filter(x => x.status === 'waiting').sort((a, b) => a.no - b.no)[0]; if (nx && Math.random() < 0.9) { nx.status = 'serving'; if (nx.student !== 'other') notify(nx.student, 'It is your turn', [], 'Token {0} · {1}', [nx.label, '$svc:' + id]); } }
+  const waiting = S.tokens.filter(x => x.service === id && x.status === 'waiting').length;
+  if (waiting < 15 && Math.random() < 0.55) { const n = 1 + (Math.random() < 0.3 ? 1 : 0); for (let i = 0; i < n; i++) { const no = S.next[id]++; const r = REASONS[id]; S.tokens.push({ id: id + no, service: id, no, label: svc(id).prefix + '-' + String(no).padStart(2, '0'), student: 'other', status: 'waiting', reason: r[Math.floor(Math.random() * r.length)], ms: Date.now() }); } }
+  checkAlmost(id);
+}
+function runSim() {
+  S = load(); const n = Math.min(Math.floor((Date.now() - S.lastTick) / TICK), 25); if (n < 1) return false;
+  for (let i = 0; i < n; i++) for (const s of SERVICES) { if (!isOpen(s.id)) continue; if (s.id === 'fee' && Date.now() - (S.staffAt || 0) < 15000) continue; simService(s.id); }
+  S.lastTick += n * TICK; S.updated = Date.now();
+  const done = S.tokens.filter(x => x.student === 'other' && (x.status === 'served' || x.status === 'skipped')); if (done.length > 40) { const drop = new Set(done.sort((a, b) => a.ms - b.ms).slice(0, done.length - 40).map(x => x.id)); S.tokens = S.tokens.filter(x => !drop.has(x.id)); }
+  save(); return true;
+}
+
+/* ================= navigation ================= */
+const DATA_ROUTES = ['services', 'myqueue', 'activity', 'staff', 'summary', 'notifications'];
+function go(route, p = {}, load = true) {
+  UI.route = route; UI.p = p; UI.overlay = null; UI.err = {}; UI.joinErr = null; UI.f = {}; UI.toast = UI.pendingToast || null; UI.pendingToast = null;
+  if (load && DATA_ROUTES.includes(route) && !UI.net) { UI.loading = true; render(); setTimeout(() => { UI.loading = false; render(); }, 450); } else { UI.loading = false; render(); }
+  window.scrollTo(0, 0);
+}
+let toastTimer;
+function toast(msg, action, undo) { UI.toast = { msg, action, undo }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { UI.toast = null; render(); }, 8000); const l = document.getElementById('live'); if (l) l.textContent = msg; }
+const toastHtml = () => UI.toast ? `<div class="toast" role="status"><span>${esc(UI.toast.msg)}</span>${UI.toast.action ? `<button data-act="toastAct">${esc(UI.toast.action)}</button>` : ''}</div>` : '';
+
+/* ================= html helpers ================= */
+const btn = (type, label, act, o = {}) => `<button class="btn btn-${type} ${o.cls || ''}" data-act="${act}" ${o.data || ''} ${o.dis ? 'disabled' : ''}>${o.load ? '<i class="spin"></i>' : ''}${esc(o.load ? t(o.loadText || 'Please wait…') : t(label))}</button>`;
+const field = (id, label, o = {}) => {
+  const val = UI.f[id] == null ? '' : UI.f[id]; const bad = UI.err[id]; const common = `id="f-${id}" data-field="${id}" ${bad ? 'aria-invalid="true"' : ''} aria-describedby="e-${id}"`; let ctl;
+  if (o.type === 'select') ctl = `<select ${common}><option value="">${esc(t(o.ph || 'Select ▾'))}</option>${o.opts.map(x => `<option value="${esc(x)}" ${val === x ? 'selected' : ''}>${esc(t(x))}</option>`).join('')}</select>`;
+  else if (o.type === 'area') ctl = `<textarea ${common} placeholder="${esc(t(o.ph || ''))}">${esc(val)}</textarea>`;
+  else ctl = `<input ${common} type="${o.type || 'text'}" value="${esc(val)}" placeholder="${esc(t(o.ph || ''))}" autocomplete="${o.ac || 'off'}" ${o.type === 'password' || o.ltr ? 'dir="ltr"' : ''}>`;
+  return `<div class="field ${bad ? 'bad' : ''}"><label for="f-${id}">${esc(t(label))}</label>${ctl}<div id="e-${id}" class="${bad ? 'err' : 'muted'}">${esc(bad ? t(bad) : o.help ? t(o.help) : '')}</div></div>`;
+};
+const banner = (type, msg) => `<div class="banner ${type}" role="${type === 'bad' ? 'alert' : 'status'}"><span>${esc(msg)}</span></div>`;
+const empty = (title, sub, extra = '') => `<div class="empty"><i></i><b>${esc(title)}</b>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}${extra}</div>`;
+const skel = (n, h) => Array.from({ length: n }, () => `<div class="skel" style="height:${h || 84}px"></div>`).join('');
+const TABS = [['Services', 'services'], ['My Queue', 'myqueue'], ['Appointments', 'book'], ['Activity', 'activity'], ['Profile & Help', 'profile']];
+const tabbar = active => `<nav class="tabs" aria-label="Main">${TABS.map(([l, r]) => `<button data-act="tab" data-r="${r}" class="${r === active ? 'on' : ''}" ${r === active ? 'aria-current="page"' : ''}><i></i>${esc(t(l))}</button>`).join('')}</nav>`;
+const notifLink = () => { const n = unreadCount(); return [n ? t('Notifications ({0})', n) : t('Notifications'), 'notifs']; };
+const langBar = () => `<div class="seg langbar" role="group" aria-label="${esc(t('Language switch'))}"><button data-act="setLang" data-l="en" class="${lang() === 'en' ? 'on' : ''}">English</button><button data-act="setLang" data-l="ur" class="${lang() === 'ur' ? 'on' : ''}">اردو</button></div>`;
+function phone(title, body, o = {}) {
+  return `<div class="phone"><header class="appbar">${o.back ? `<button class="back" data-act="back" aria-label="Back">${rtl() ? '→' : '←'}</button>` : ''}<h1>${esc(t(title))}</h1>${o.right ? `<button class="link" data-act="${o.right[1]}">${esc(o.right[0])}</button>` : ''}</header><div class="content" id="content">${toastHtml()}${body}</div>${o.tab ? tabbar(o.tab) : ''}${o.overlay || ''}</div>`;
+}
+const sheet = (inner, kind = 'sheet') => `<div class="scrim ${kind}" role="dialog" aria-modal="true"><div class="panel">${inner}</div></div>`;
+const offBanner = () => offline() ? banner('off', t('Offline? Showing last saved information.')) : '';
+const errState = msg => empty(msg, t('Check your connection. Nothing was changed.'), btn('primary', 'Try again', 'retry'));
+const chev = () => rtl() ? '‹' : '›';
+
+/* ================= student screens ================= */
+const screens = {
+  splash() { return `<div class="phone"><div class="content splash">${langBar()}<div class="logo" aria-hidden="true">Q</div><h2 style="font-size:28px">${esc(t('Queue Management System'))}</h2><p class="muted">${esc(t('Services, queues and appointments in one place'))}</p><div class="spacer"></div>${UI.loading ? btn('primary', '', 'x', { load: true, dis: true }) : btn('primary', 'Get Started', 'start')}</div></div>`; },
+  consent() { return phone('Consent', `${langBar()}<h2>${esc(t('How your data is used'))}</h2><p>${esc(t('Queue Management System stores your roll number, the tokens you join and your appointments so staff can serve you in order.'))}</p><p>${esc(t('Your data is used only for queue management at the university and is not shared outside it.'))}</p><p>${esc(t('You can stop using the service at any time.'))}</p><label class="check"><input type="checkbox" data-act="consentTick" ${UI.consent ? 'checked' : ''}> ${esc(t('I agree to the use of my data'))}</label>${UI.consentErr ? `<p class="err" role="alert">${esc(t('Please review and accept the required consent to continue.'))}</p>` : ''}<div class="spacer"></div>${btn('primary', 'Agree and Continue', 'agree', { dis: !UI.consent })}${btn('text', 'Decline', 'decline')}`); },
+  login() {
+    const b = UI.err.form ? banner('bad', t(UI.err.form)) : offline() ? banner('off', t('Couldn’t connect. Check your internet and try again.')) : ''; const ready = (UI.f.id || '').trim() && UI.f.pw;
+    return phone('Log In', `${langBar()}${b}<h2>${esc(t('Log in to continue'))}</h2>${field('id', 'University ID', { ph: 'e.g. 24F-1234', help: 'Use your roll number.', ltr: true })}${field('pw', 'Password', { type: 'password', ph: 'Enter password', ac: 'current-password' })}<div class="spacer"></div>${btn('primary', 'Log in', 'doLogin', { dis: !ready || UI.loading, load: UI.loading })}${btn('text', 'Forgot password?', 'forgot')}`);
+  },
+  forgot() {
+    if (UI.p.sent) return phone('Reset password', `${langBar()}<div class="empty"><i></i><b>${esc(t('Check your email'))}</b><span class="muted">${esc(t('If {0} is registered, reset instructions have been sent to its university email. The link works for 30 minutes.', UI.p.id))}</span></div><div class="spacer"></div>${btn('primary', 'Back to Log in', 'toLogin')}`, { back: 1 });
+    return phone('Reset password', `${langBar()}${UI.err.form ? banner('bad', t(UI.err.form)) : offline() ? banner('off', t('Couldn’t connect. Check your internet and try again.')) : ''}<p>${esc(t('Enter your university ID and we will send reset instructions to your university email.'))}</p>${field('id', 'University ID', { ph: 'e.g. 24F-1234', ltr: true })}<div class="spacer"></div>${btn('primary', 'Send reset link', 'sendReset', { dis: !(UI.f.id || '').trim() || UI.loading || offline(), load: UI.loading })}${btn('text', 'Back to Log in', 'toLogin')}`, { back: 1 });
+  },
+  services() {
+    const tk = activeToken(); let body;
+    if (serverErr()) body = errState(t('Couldn’t load services. Try again.'));
+    else if (UI.loading) body = `<p class="muted">${esc(t('Loading services…'))}</p>${skel(3)}`;
+    else {
+      const open = SERVICES.filter(s => isOpen(s.id));
+      body = open.length === 0 ? empty(t('No services open right now.'), t('Opening hours: {0}', fmtT(8, 0) + ' – ' + fmtT(16, 0)), btn('secondary', 'Try again', 'retry') + btn('text', 'Book an appointment instead', 'bookStart')) :
+        `${offBanner()}${tk ? `<button class="token card" data-act="tab" data-r="myqueue" style="cursor:pointer"><div class="row"><small class="muted" style="flex:1">${esc(t('Your token'))}</small>${chip(...statusOf(tk))}</div><div class="big">${tk.label}</div><span class="muted">${esc(t('{0} people ahead · {1}', ahead(tk), svcName(tk.service)))}</span></button>` : ''}<h2>${esc(t('Choose a service'))}</h2>${SERVICES.map(s => { const n = S.tokens.filter(x => x.service === s.id && x.status === 'waiting').length; return `<button class="card ${isOpen(s.id) ? '' : 'closed'}" data-act="openService" data-id="${s.id}"><div class="row"><b>${esc(svcName(s.id))}</b>${svcChip(s.id)}</div><span class="muted">${esc(isOpen(s.id) ? t('Open · {0}', hoursText(s)) : closedText(s.id, 'card'))}</span><span class="muted">${esc(t('{0} waiting', isOpen(s.id) ? n : 0))}</span></button>`; }).join('')}<p class="muted">${esc(t('Last update: {0}', fmtMs(S.updated)))}</p><div class="spacer"></div>${btn('primary', 'Join a Queue', 'openService', { data: `data-id="${open[0].id}"`, dis: offline() })}`;
+    }
+    return phone('Services', body, { tab: 'services', right: notifLink() });
+  },
+  service() {
+    const s = svc(UI.p.id); const open = isOpen(s.id); const waiting = S.tokens.filter(x => x.service === s.id && x.status === 'waiting').length; let body;
+    if (serverErr()) body = banner('bad', t('Queue information couldn’t load. Try again.')) + '<div class="spacer"></div>' + btn('primary', 'Try again', 'retry');
+    else body = `${offBanner()}<div style="display:flex;gap:8px;align-items:center">${svcChip(s.id)}<span class="muted">${esc(open ? t('Open · {0}', hoursText(s)) : closedText(s.id, 'card'))}</span></div><p>${esc(open ? t('Open — Queue available.') : closedText(s.id, 'detail'))}</p><div class="stats"><div class="stat"><small>${esc(t('People ahead'))}</small><b>${open ? waiting : 0}</b></div><div class="stat"><small>${esc(t('Estimated wait'))}</small><b>${open ? esc(t('{0} min', waiting * 3)) : '—'}</b></div></div><div class="spacer"></div>${btn('primary', 'Join Queue', 'joinOpen', { dis: !open || offline() })}${btn('secondary', 'Book Appointment', 'bookStart')}${open ? btn('text', 'View Live Queue', 'live') : ''}`;
+    return phone(svcName(s.id), body, { tab: 'services', back: 1, overlay: UI.overlay === 'join' ? joinSheet(s) : '' });
+  },
+  live() {
+    const s = svc(UI.p.id); const w = S.tokens.filter(x => x.service === s.id && x.status === 'waiting').sort((a, b) => a.no - b.no); const cur = S.tokens.find(x => x.service === s.id && x.status === 'serving'); let body;
+    if (serverErr()) body = banner('bad', t('Couldn’t update the queue. Try again.')) + btn('secondary', 'Try again', 'retry');
+    else body = `${offline() ? banner('off', t('Offline — showing last saved queue information.')) : ''}<div class="token"><small class="muted">${esc(t('Now serving'))}</small><div class="big">${cur ? cur.label : '—'}</div></div><h2>${esc(t('Waiting'))}</h2>${w.length ? w.slice(0, 8).map((x, i) => `<div class="trow"><span class="ltr">${x.label}</span><span></span><span>${esc(t('Position {0}', i + 1))}</span></div>`).join('') : empty(t('No students waiting right now.'), t('You would be next in line.'))}<p class="muted">${esc(t('{0} people ahead · Estimated wait: {1} min · Last updated {2}', w.length, w.length * 3, fmtMs(S.updated)))}</p><div class="spacer"></div>${btn('primary', 'Join Queue', 'joinOpen', { dis: !isOpen(s.id) || offline() })}`;
+    return phone('Live Queue', body, { tab: 'services', back: 1, overlay: UI.overlay === 'join' ? joinSheet(s) : '' });
+  },
+  myqueue() {
+    const tk = activeToken(); const last = myTokens().slice(-1)[0]; let body;
+    if (serverErr()) body = banner('bad', t('Couldn’t load your token. Try again.')) + '<div class="spacer"></div>' + btn('primary', 'Try again', 'retry');
+    else if (UI.loading) body = `<p class="muted">${esc(t('Loading your token…'))}</p>${skel(1, 120)}${skel(1, 64)}`;
+    else if (tk) {
+      const st = statusOf(tk); const perm = 'Notification' in window ? Notification.permission : 'granted'; const on = S.settings.alerts && perm !== 'denied';
+      body = `${offBanner()}<div class="token"><div class="row" style="display:flex"><small class="muted" style="flex:1">${esc(t('Your token'))}</small>${chip(...st)}</div><div class="big">${tk.label}</div><span class="muted">${esc(svcName(tk.service))}</span></div>` +
+        (tk.status === 'serving' ? `<h2>${esc(t('It is your turn.'))}</h2><p>${esc(t('Please go to the {0} counter now.', svcName(tk.service)))}</p><div class="spacer"></div>` :
+          `<div class="stats"><div class="stat"><small>${esc(t('People ahead'))}</small><b>${ahead(tk)}</b></div><div class="stat"><small>${esc(t('Estimated wait'))}</small><b>${esc(t('{0} min', waitMin(tk)))}</b></div></div><p>${esc(t('Your position: {0}.', ahead(tk) + 1))}</p><div class="switch"><span>${esc(t('Alert me when it is almost my turn'))}</span><button class="sw ${on ? 'on' : ''}" data-act="alerts" role="switch" aria-checked="${on}" aria-label="${esc(t('Alert me when it is almost my turn'))}" ${perm === 'denied' ? 'disabled' : ''}></button><small>${esc(on ? t('On') : t('Off'))}</small></div>${perm === 'denied' ? `<p class="err">${esc(t('Notifications are disabled in your device settings.'))}</p>` : ''}<p class="muted">${esc(t('Last updated {0}', fmtMs(S.updated)))}</p><div class="spacer"></div>${btn('secondary', 'Refresh', 'refresh', { dis: offline() })}${btn('text', 'Cancel Token', 'cancelOpen', { cls: 'btn-danger' })}`);
+    } else if (last && last.status === 'served' && !last.seen) body = `<div class="token"><div class="row" style="display:flex"><small class="muted" style="flex:1">${esc(t('Your token'))}</small>${chip(t('Served'), 'c-ok', 'sq')}</div><div class="big">${last.label}</div></div><h2>${esc(t('You’ve been served.'))}</h2><div class="spacer"></div>${btn('primary', 'Go to Services', 'seen')}`;
+    else if (last && last.status === 'skipped' && !last.seen) body = `<div class="token dim"><div class="big">${last.label}</div></div><h2>${esc(t('Your token was skipped.'))}</h2><p class="muted">${esc(t('The counter called your number and you were not there. You can join the queue again.'))}</p><div class="spacer"></div>${btn('primary', 'Go to Services', 'seen')}`;
+    else body = empty(t('You have no active token.'), t('Join a queue from Services to get one.')) + '<div class="spacer"></div>' + btn('primary', 'Go to Services', 'tab', { data: 'data-r="services"' });
+    return phone('My Queue', body, { tab: 'myqueue', right: notifLink(), overlay: UI.overlay === 'cancel' ? sheet(`<h2>${esc(t('Cancel token {0}?', tk ? tk.label : ''))}</h2><p class="muted">${esc(t('You will lose your place in the queue. You can join again, but you will get a new token at the end.'))}</p>${btn('primary', 'Cancel Token', 'cancelDo')}${btn('secondary', 'Keep Token', 'closeOv')}`, 'dlg') : '' });
+  },
+  notifications() {
+    const list = S.notifs.filter(n => SESSION && n.student === SESSION.id); const unread = list.some(n => !n.read); let body;
+    if (serverErr()) body = banner('bad', t('Couldn’t load notifications. Try again.')) + btn('secondary', 'Try again', 'retry');
+    else if (UI.loading) body = skel(3, 64);
+    else if (!list.length) body = empty(t('No notifications yet.'));
+    else body = list.map(n => `<button class="notif ${n.read ? '' : 'new'}" data-act="readOne" data-id="${n.id}"><i></i><div><b>${esc(notifTitle(n))}${n.read ? '' : ' · ' + esc(t('New'))}</b><div class="muted">${esc(notifSub(n))}</div></div></button>`).join('') + '<div class="spacer"></div>' + btn('primary', 'Mark all as read', 'readAll', { dis: !unread });
+    return phone('Notifications', body, { tab: 'myqueue', back: 1 });
+  },
+  book() {
+    const s = svc(UI.p.id || 'fee'); const days = nextDays(); const d = days[UI.bookDate]; const taken = takenSlots(s.id, d.key); const full = TIMES.every(x => taken.includes(x)); let body;
+    if (serverErr()) body = banner('bad', t('Couldn’t load time slots. Try again.')) + btn('secondary', 'Try again', 'retry');
+    else if (UI.loading) body = `<p class="muted">${esc(t('Loading time slots…'))}</p>${skel(3, 48)}`;
+    else body = `${offBanner()}${UI.err.slot ? banner('bad', t(UI.err.slot)) : ''}<p>${esc(svcName(s.id))}</p><h2>${esc(t('Choose a date'))}</h2><div class="dates">${days.map((x, i) => `<button data-act="date" data-i="${i}" class="${i === UI.bookDate ? 'on' : ''}"><small>${esc(x.dow)}</small><b>${x.day}</b></button>`).join('')}</div>${full ? empty(t('No slots on this date.'), t('Choose another date.')) : `<h2>${esc(t('Choose a time'))}</h2><div class="slots">${TIMES.map(x => taken.includes(x) ? `<button disabled>${esc(t('Booked'))}</button>` : `<button data-act="slot" data-t="${x}" class="${UI.bookSlot === x ? 'on' : ''}">${esc(fmtSlot(x))}</button>`).join('')}</div>`}${UI.bookSlot && !full ? `<p>${esc(t('Selected: {0}, {1}.', d.label, fmtSlot(UI.bookSlot)))}</p>` : ''}<div class="spacer"></div>${btn('primary', 'Confirm Appointment', 'bookDo', { dis: !UI.bookSlot || full || offline() || UI.booking, load: UI.booking })}${offline() ? `<p class="err">${esc(t('You’re offline. Reconnect to book.'))}</p>` : ''}`;
+    return phone('Book Appointment', body, { tab: 'book', back: 1 });
+  },
+  summary() { const a = S.appts.find(x => x.ref === UI.p.ref) || S.appts[S.appts.length - 1]; if (!a) return screens.book();
+    return phone('Appointment Summary', `<div class="sum"><div class="ck" aria-hidden="true">✓</div><h2>${esc(t('Appointment confirmed'))}</h2>${[['Service', svcName(a.service)], ['Date', a.label], ['Time', fmtSlot(a.time)], ['Reference', a.ref]].map(([k, v]) => `<div class="kv"><span>${esc(t(k))}</span><b>${ltr(v)}</b></div>`).join('')}</div><div class="spacer"></div>${btn('primary', 'Done', 'tab', { data: 'data-r="services"' })}`, { tab: 'book' }); },
+  activity() {
+    const toks = myTokens().slice().reverse(); let body;
+    if (serverErr()) body = banner('bad', t('Couldn’t load activity. Try again.')) + btn('secondary', 'Try again', 'retry');
+    else if (UI.loading) body = skel(4, 72);
+    else {
+      const list = UI.tab === 'tokens' ? toks.map(x => `<div class="card static"><div class="row"><b>${ltr(x.label)} · ${esc(svcName(x.service))}</b>${chip(...statusOf(x))}</div><span class="muted">${esc(fmtMs(x.ms))}</span></div>`) : S.appts.filter(a => a.student === SESSION.id).map(a => `<div class="card static"><div class="row"><b>${ltr(a.ref)} · ${esc(svcName(a.service))}</b>${chip(t('Upcoming'), 'c-wait')}</div><span class="muted">${esc(a.label)} · ${esc(fmtSlot(a.time))}</span></div>`);
+      body = `<div class="seg" role="tablist"><button data-act="actTab" data-t="tokens" class="${UI.tab === 'tokens' ? 'on' : ''}">${esc(t('Tokens'))}</button><button data-act="actTab" data-t="appts" class="${UI.tab === 'appts' ? 'on' : ''}">${esc(t('Appointments'))}</button></div>${list.length ? list.join('') : empty(t('No activity yet.'))}<div class="spacer"></div>${btn('primary', 'Report a Problem', 'report')}`;
+    }
+    return phone('Activity', body, { tab: 'activity' });
+  },
+  report() {
+    if (UI.p.sent) return phone('Report a Problem', `<div class="spacer"></div>${empty(t('Thank you.'), t('Our staff will review your report.'))}<div class="spacer"></div>${btn('primary', 'Back to Profile', 'tab', { data: 'data-r="profile"' })}`, { tab: 'activity', back: 1 });
+    return phone('Report a Problem', `${offline() ? banner('off', t('You’re offline. Reconnect to send your report.')) : ''}${UI.err.send ? banner('bad', t(UI.err.send)) : ''}${field('rs', 'Service', { type: 'select', ph: 'Select a service ▾', opts: SERVICES.map(s => s.name) })}${field('rt', 'Describe the problem', { type: 'area', ph: 'Type what went wrong' })}<div class="spacer"></div>${btn('primary', 'Send Report', 'sendReport', { dis: offline() })}`, { tab: 'activity', back: 1 });
+  },
+  profile() { const u = user(); return phone('Profile & Help', `<div class="profile"><i aria-hidden="true"></i><div><h2>${esc(u.name)}</h2><span class="muted">${esc(t('Roll number: {0}', ''))}${ltr(SESSION.id)}</span></div></div><button class="nav" data-act="settings"><span>${esc(t('Settings'))}</span>${chev()}</button><button class="nav" data-act="help"><span>${esc(t('Help / FAQ'))}</span>${chev()}</button><div class="spacer"></div>${btn('text', 'Log out', 'logoutOpen', { cls: 'btn-danger' })}`, { tab: 'profile', overlay: UI.overlay === 'logout' ? sheet(`<h2>${esc(t('Are you sure you want to log out?'))}</h2>${btn('primary', 'Log out', 'logoutDo')}${btn('secondary', 'Stay logged in', 'closeOv')}`, 'dlg') : '' }); },
+  settings() { const perm = 'Notification' in window ? Notification.permission : 'granted'; const on = S.settings.alerts && perm !== 'denied';
+    return phone('Settings', `<p>${esc(t('Language'))}</p><div class="seg"><button data-act="setLang" data-l="en" class="${lang() === 'en' ? 'on' : ''}">English</button><button data-act="setLang" data-l="ur" class="${lang() === 'ur' ? 'on' : ''}">اردو</button></div><div class="switch"><span>${esc(t('Turn alerts on or off'))}</span><button class="sw ${on ? 'on' : ''}" data-act="alerts" role="switch" aria-checked="${on}" aria-label="${esc(t('Turn alerts on or off'))}" ${perm === 'denied' ? 'disabled' : ''}></button></div>${perm === 'denied' ? `<p class="err">${esc(t('Notifications are disabled in your device settings.'))}</p>` : ''}<div class="spacer"></div>${btn('primary', 'Save Changes', 'saveSettings')}`, { tab: 'profile', back: 1 }); },
+  help() {
+    const q = (UI.f.hq || '').toLowerCase(); const FAQ = [['How do I join a queue?', 'Open Services, choose an open office, tap Join Queue, pick your reason for visit and confirm. You will get a token number.'], ['What does Estimated wait mean?', 'It is the number of people ahead of you multiplied by 3 minutes. It is a guide, not a promise.'], ['How do I cancel my token?', 'Go to My Queue and tap Cancel Token, then confirm. You will lose your place and must join again.'], ['How do I book an appointment?', 'Open Services, choose an office, tap Book Appointment, pick a date and time and confirm.'], ['Who do I contact for help?', 'Tap Report a Problem and describe what went wrong. Office staff will review it.']];
+    const list = FAQ.map((x, i) => [x, i]).filter(([x]) => t(x[0]).toLowerCase().includes(q) || t(x[1]).toLowerCase().includes(q));
+    return phone('Help / FAQ', `${field('hq', 'Search help', { ph: 'Search help' })}${UI.loading ? skel(3, 52) : list.length ? list.map(([x, i]) => `<div class="nav faq" style="flex-direction:column;align-items:stretch;padding:0"><button class="nav" style="border:0" data-act="faq" data-i="${i}" aria-expanded="${UI.faqOpen === i}"><span>${esc(t(x[0]))}</span>${chev()}</button>${UI.faqOpen === i ? `<p>${esc(t(x[1]))}</p>` : ''}</div>`).join('') : empty(t('No results found.'), t('Try another keyword.'))}<div class="spacer"></div>${btn('primary', 'Report a Problem', 'report')}`, { tab: 'profile', back: 1 });
+  }
+};
+function joinSheet(s) {
+  const busy = UI.joining; const n = S.tokens.filter(x => x.service === s.id && x.status === 'waiting').length;
+  return sheet(`<h2>${esc(t('Join the {0} queue?', svcName(s.id)))}</h2>${UI.joinErr ? banner(UI.joinErr.type, UI.joinErr.msg) : offline() ? banner('off', t('You’re offline. Reconnect to join the queue.')) : ''}${field('reason', 'Reason for visit', { type: 'select', ph: 'Select a reason ▾', opts: REASONS[s.id], help: UI.f.reason ? '' : 'Choose a reason for visit to continue.' })}<p class="muted">${esc(t('{0} people ahead · Estimated wait {1} min', n, n * 3))}</p>${btn('primary', 'Confirm', 'joinDo', { dis: !UI.f.reason || offline() || !isOpen(s.id) || busy, load: busy })}${!isOpen(s.id) ? btn('secondary', 'Book Appointment', 'bookStart') : ''}${btn('text', 'Cancel', 'closeOv')}`);
+}
+function nextDays() { const out = []; const d = nowD(); while (out.length < 5) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w === 0 || w === 6) continue;
+  out.push({ key: d.toISOString().slice(0, 10), dow: new Intl.DateTimeFormat(LOC(), { weekday: 'short' }).format(d), day: d.getDate(), label: new Intl.DateTimeFormat(LOC(), { weekday: 'short', day: 'numeric', month: 'short' }).format(d) }); } return out; }
+function takenSlots(service, key) { const days = nextDays(); const i = days.findIndex(x => x.key === key); const seedTaken = i === 0 ? ['10:30 AM'] : i === 1 ? ['9:00 AM', '11:00 AM'] : i === 4 ? TIMES : []; return seedTaken.concat(S.appts.filter(a => a.service === service && a.key === key).map(a => a.time)); }
+
+/* ================= staff screens ================= */
+const staffSvc = () => user().service;
+function staffView() {
+  const sid = staffSvc(); const s = svc(sid); const cur = S.tokens.find(x => x.service === sid && x.status === 'serving'); const w = S.tokens.filter(x => x.service === sid && x.status === 'waiting').sort((a, b) => a.no - b.no); const open = isOpen(sid); const lock = offline(); const hours = !inHours(sid);
+  const top = tab => `<header class="top"><h1>${esc(t('Queue Management – Staff'))} ${open ? '' : chip(t('Closed'), 'c-closed', 'sq')}</h1><button class="tab ${tab === 'q' ? 'on' : ''}" data-act="sTab" data-t="staff">${esc(t('Queue Control'))}</button><button class="tab ${tab === 's' ? 'on' : ''}" data-act="sTab" data-t="summary">${esc(t('Daily Summary'))}</button><span class="spacer"></span>${langBar().replace('class="seg langbar"', 'class="seg langbar" style="width:170px;align-self:auto"')}${open ? btn('secondary', 'Close Service', 'closeSvcOpen', { dis: tab === 's' }) : btn('secondary', 'Reopen Service', 'reopen', { dis: hours })}<button class="link" data-act="logoutDo">${esc(t('Log Out'))}</button></header>`;
+  if (UI.route === 'summary') {
+    const served = S.base.served + S.tokens.filter(x => x.service === sid && x.status === 'served').length; const skipped = S.base.skipped + S.tokens.filter(x => x.service === sid && x.status === 'skipped').length;
+    return `<div class="desk">${top('s')}<div class="body" style="flex-direction:column"><h2>${esc(t('Today – {0}', svcName(sid)))}</h2>${UI.loading ? skel(1, 100) : serverErr() ? banner('bad', t('Couldn’t load daily summary. Try again.')) + btn('secondary', 'Try again', 'retry') : `<div class="stats"><div class="stat"><small>${esc(t('Served'))}</small><b>${served}</b></div><div class="stat"><small>${esc(t('Skipped'))}</small><b>${skipped}</b></div><div class="stat"><small>${esc(t('Waiting'))}</small><b>${w.length}</b></div></div>`}<div class="spacer"></div><div style="width:260px">${btn('primary', 'Back to Queue Control', 'sTab', { data: 'data-t="staff"' })}</div></div></div>`;
+  }
+  const noNext = !open || !!cur || !w.length || lock || serverErr();
+  const list = serverErr() ? '' : w.map(x => `<div class="trow"><span class="ltr">${x.label}</span><span>${esc(t(x.reason))}</span><span>${esc(fmtMs(x.ms))}</span></div>`).join('');
+  return `<div class="desk">${top('q')}<div class="body"><div class="left"><div class="token"><small class="muted">${esc(t('Now serving'))}</small><div class="big">${cur ? cur.label : '—'}</div><span class="muted">${cur ? esc(t('{0} · Reason: {1}', s.name === 'x' ? '' : svcName(sid), t(cur.reason))) : esc(t('No one is being served'))}</span><div class="btns" style="margin-top:8px">${btn('secondary', 'Complete', 'complete', { dis: !cur || lock })}${btn('secondary', 'Skip', 'skipOpen', { dis: !cur || lock })}</div></div>${btn('primary', 'Call Next', 'callNext', { dis: noNext })}<p class="muted">${esc(t('{0} students waiting', w.length))}</p><p class="muted" style="font-size:12px">${esc(t('Call Next moves the first waiting student to Now serving. Complete marks the current student as served.'))}</p></div><div class="right">${toastHtml()}${hours ? banner('off', t('Outside opening hours ({0}). The queue is closed.', hoursText(s))) : ''}${lock ? banner('off', t('Offline. Showing last saved list. Call Next, Complete and Skip are paused until you reconnect.')) : ''}${serverErr() ? banner('bad', t('Couldn’t update the queue. Showing last saved list.')) + `<div style="width:160px">${btn('secondary', 'Try again', 'retry')}</div>` : ''}<h2>${esc(t('Waiting list'))}</h2><div class="trow thead"><span>${esc(t('Token'))}</span><span>${esc(t('Reason for visit'))}</span><span>${esc(t('Waiting since'))}</span></div>${UI.loading ? skel(5, 48) : w.length ? list : empty(open ? t('No students waiting.') : t('This service is closed.'), '', open ? `<div style="width:160px">${btn('primary', 'Refresh', 'retry')}</div>` : '')}</div></div>
+  ${UI.overlay === 'skip' ? sheet(`<h2>${esc(t('Skip token {0}?', cur ? cur.label : ''))}</h2><p class="muted">${esc(t('The student will be notified and the token removed from the queue.'))}</p><div class="btns">${btn('primary', 'Skip Token', 'skipDo')}${btn('secondary', 'Cancel', 'closeOv')}</div>`, 'dlg') : ''}
+  ${UI.overlay === 'close' ? sheet(`<h2>${esc(t('Close {0} service?', svcName(sid)))}</h2><p class="muted">${esc(t('Students will no longer be able to join this queue.'))}</p><div class="btns">${btn('primary', 'Close Service', 'closeSvcDo')}${btn('secondary', 'Cancel', 'closeOv')}</div>`, 'dlg') : ''}</div>`;
+}
+
+/* ================= render ================= */
+function render() {
+  document.documentElement.setAttribute('dir', rtl() ? 'rtl' : 'ltr'); document.documentElement.setAttribute('lang', rtl() ? 'ur' : 'en'); document.body.classList.toggle('ur', rtl());
+  const active = document.activeElement; UI.lastFocus = active && active.id && $app.contains(active) ? { id: active.id, s: active.selectionStart, e: active.selectionEnd } : null;
+  const protectedRoutes = !['splash', 'consent', 'login', 'forgot'].includes(UI.route);
+  if (protectedRoutes && !SESSION) UI.route = 'login';
+  // new-notification toast
+  if (SESSION && user().role === 'student') { const latest = S.notifs.find(n => n.student === SESSION.id); if (latest && latest.id !== UI.lastNotif) { if (UI.lastNotif !== undefined && !latest.read && !UI.toast) { UI.toast = { msg: notifTitle(latest) }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { UI.toast = null; render(); }, 6000); } UI.lastNotif = latest.id; } }
+  let html;
+  if (UI.expired && SESSION) html = (user().role === 'staff' ? staffView() : (screens[UI.route] || screens.services)()) + `<div class="scrim dlg" style="position:fixed" role="alertdialog" aria-modal="true"><div class="panel"><h2>${esc(t('Your session has ended. Log in again to continue.'))}</h2><p class="muted">${esc(t('Your token and appointments stay on your account.'))}</p>${btn('primary', 'Log in', 'relogin')}</div></div>`;
+  else if (SESSION && user().role === 'staff' && protectedRoutes) html = staffView();
+  else html = (screens[UI.route] || screens.login)();
+  $app.innerHTML = html;
+  if (UI.lastFocus) { const el = document.getElementById(UI.lastFocus.id); if (el) { el.focus(); try { if (UI.lastFocus.s != null) el.setSelectionRange(UI.lastFocus.s, UI.lastFocus.e); } catch (e) {} } }
+  document.getElementById('d-off').setAttribute('aria-pressed', offline()); document.getElementById('d-srv').setAttribute('aria-pressed', serverErr()); document.getElementById('d-clock').setAttribute('aria-pressed', S.clock === 'demo');
+  const d = nowD(); document.getElementById('d-time').textContent = 'Clock: ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + (S.clock === 'demo' ? ' (demo)' : ' (real)') + ' · Hours: Fee 8–4, Academic 9–3, Admission 1–4';
+}
+
+/* ================= actions ================= */
+const need = () => { if (offline()) { toast(t('You’re offline. Reconnect and try again.'), t('Retry')); render(); return false; } if (serverErr()) { toast(t('Couldn’t reach the server. Check your connection.'), t('Retry')); render(); return false; } return true; };
+const H = {
+  start() { UI.loading = true; render(); setTimeout(() => { UI.loading = false; go('consent', {}, false); }, 400); },
+  setLang(d) { S.settings.lang = d.l; save(); render(); },
+  consentTick(d, e) { UI.consent = e.target.checked; UI.consentErr = false; render(); },
+  agree() { go('login', {}, false); }, decline() { UI.consentErr = true; render(); },
+  forgot() { go('forgot', {}, false); }, toLogin() { go('login', {}, false); },
+  sendReset() {
+    const id = (UI.f.id || '').trim().toUpperCase(); UI.err = {};
+    if (!id) UI.err.id = 'Enter your university ID.'; else if (!/^(\d{2}[A-Z]-\d{4}|STAFF\d{2})$/.test(id)) UI.err.id = 'Enter your ID like 24F-1234.';
+    if (UI.err.id) return render();
+    if (offline() || serverErr()) { UI.err.form = serverErr() ? 'Couldn’t send the reset link. Check your connection and try again.' : 'Couldn’t connect. Check your internet and try again.'; return render(); }
+    UI.loading = true; render(); setTimeout(() => { UI.loading = false; UI.p = { sent: 1, id }; UI.f = {}; render(); }, 900);
+  },
+  doLogin() {
+    const id = (UI.f.id || '').trim().toUpperCase(); const pw = UI.f.pw || ''; UI.err = {};
+    if (!id) UI.err.id = 'Enter your university ID.'; else if (!/^(\d{2}[A-Z]-\d{4}|STAFF\d{2})$/.test(id)) UI.err.id = 'Enter your ID like 24F-1234.';
+    if (!pw) UI.err.pw = 'Password is required.';
+    if (UI.err.id || UI.err.pw) return render();
+    if (offline() || serverErr()) { UI.err.form = 'Couldn’t connect. Check your internet and try again.'; return render(); }
+    UI.loading = true; render();
+    setTimeout(() => { UI.loading = false; const u = USERS[id];
+      if (!u || u.pw !== pw) { UI.err.form = 'The ID or password is incorrect. Try again.'; UI.f.pw = ''; return render(); }
+      S = load(); SESSION = { id }; setSession(SESSION); ensureWelcome(id); save(); UI.f = {}; UI.lastNotif = undefined; go(u.role === 'staff' ? 'staff' : 'services'); }, 800);
+  },
+  tab(d) { UI.faqOpen = null; UI.bookSlot = null; go(d.r === 'book' ? 'book' : d.r, d.r === 'book' ? { id: 'fee' } : {}); },
+  back() { const r = UI.route; const m = { service: 'services', live: 'service', notifications: 'myqueue', book: 'services', report: 'activity', settings: 'profile', help: 'profile', forgot: 'login' }; const to = m[r] || 'services'; go(to, to === 'service' ? { id: UI.p.id } : {}, to !== 'login'); },
+  openService(d) { go('service', { id: d.id }, false); }, live() { go('live', { id: UI.p.id }, false); },
+  joinOpen() { UI.overlay = 'join'; UI.f = {}; UI.joinErr = null; render(); },
+  closeOv() { UI.overlay = null; UI.joinErr = null; render(); },
+  joinDo() {
+    S = load(); const s = svc(UI.p.id); if (!UI.f.reason) { UI.err.reason = 'Choose a reason for visit to continue.'; return render(); }
+    if (!isOpen(s.id)) { UI.joinErr = { type: 'bad', msg: t('{0} has just closed, so you can’t join. Book an appointment instead.', svcName(s.id)) }; return render(); }
+    if (serverErr()) { UI.joinErr = { type: 'bad', msg: t('Couldn’t join the queue. Check your connection and try again.') }; return render(); }
+    const have = activeToken(); if (have) { UI.joinErr = { type: 'bad', msg: t('You already have token {0} at {1}. Cancel it to join another queue.', have.label, svcName(have.service)) }; return render(); }
+    UI.joining = true; render();
+    setTimeout(() => { UI.joining = false; S = load(); const no = S.next[s.id]++; const tk = { id: s.id + no, service: s.id, no, label: s.prefix + '-' + String(no).padStart(2, '0'), student: SESSION.id, status: 'waiting', reason: UI.f.reason, ms: Date.now() }; S.tokens.push(tk);
+      notify(SESSION.id, 'Token {0} issued', [tk.label], '{0} · joined the queue', ['$svc:' + s.id]); checkAlmost(s.id); save(); UI.f = {}; go('myqueue', {}, false); toast(t('Token {0} issued. You are in the queue.', tk.label), t('Undo'), { type: 'join', id: tk.id }); render(); }, 700);
+  },
+  toastAct() { const u = UI.toast && UI.toast.undo; const a = UI.toast && UI.toast.action; UI.toast = null; S = load();
+    if (!u && a) return H.retry();
+    if (u && u.type === 'join') { const tk = S.tokens.find(x => x.id === u.id); if (tk && tk.status === 'waiting') { tk.status = 'cancelled'; save(); toast(t('Token {0} cancelled.', tk.label)); } }
+    if (u && u.type === 'staff') { const tk = S.tokens.find(x => x.id === u.id); if (tk) { if (u.prev === 'serving') S.tokens.filter(x => x.service === tk.service && x.status === 'serving').forEach(x => x.status = 'waiting'); tk.status = u.prev; save(); toast(t('Action undone.')); } }
+    render(); },
+  cancelOpen() { UI.overlay = 'cancel'; render(); },
+  cancelDo() { S = load(); const tk = activeToken(); if (tk) { tk.status = 'cancelled'; tk.seen = true; save(); } UI.overlay = null; toast(t('Token {0} cancelled.', tk ? tk.label : '')); render(); },
+  seen() { S = load(); const l = myTokens().slice(-1)[0]; if (l) { l.seen = true; save(); } go('services'); },
+  refresh() { UI.loading = true; render(); setTimeout(() => { UI.loading = false; runSim(); render(); }, 450); },
+  retry() { UI.net = null; go(UI.route, UI.p); },
+  alerts() { if ('Notification' in window && Notification.permission === 'default' && !S.settings.alerts) { try { Notification.requestPermission().then(() => render()); } catch (e) {} } S.settings.alerts = !S.settings.alerts; save(); toast(S.settings.alerts ? t('Your turn alert is on.') : t('Your turn alert is off.')); render(); },
+  notifs() { go('notifications'); },
+  readOne(d) { const n = S.notifs.find(x => String(x.id) === d.id); if (n) n.read = true; save(); render(); },
+  readAll() { S.notifs.filter(n => n.student === SESSION.id).forEach(n => n.read = true); save(); toast(t('All notifications marked as read.')); render(); },
+  bookStart() { UI.bookSlot = null; UI.bookDate = 0; go('book', { id: UI.p.id || 'fee' }); },
+  date(d) { UI.bookDate = +d.i; UI.bookSlot = null; UI.err = {}; render(); },
+  slot(d) { UI.bookSlot = UI.bookSlot === d.t ? null : d.t; UI.err = {}; render(); },
+  bookDo() {
+    if (!need()) return; S = load(); const s = svc(UI.p.id || 'fee'); const day = nextDays()[UI.bookDate];
+    if (takenSlots(s.id, day.key).includes(UI.bookSlot)) { UI.err.slot = 'That time was just booked. Choose another slot.'; UI.bookSlot = null; return render(); }
+    UI.booking = true; render();
+    setTimeout(() => { UI.booking = false; S = load(); const a = { ref: 'AP-' + S.nextAppt++, service: s.id, key: day.key, label: day.label, time: UI.bookSlot, student: SESSION.id }; S.appts.push(a); notify(SESSION.id, 'Appointment {0} booked', [a.ref], 'Token {0} · {1}'.replace('Token {0} · {1}', '{0} · {1}'), [a.label, fmtSlot(a.time)]); save(); UI.bookSlot = null; go('summary', { ref: a.ref }, false); }, 700);
+  },
+  actTab(d) { UI.tab = d.t; render(); },
+  report() { UI.f = {}; go('report', {}, false); },
+  sendReport() { UI.err = {}; if (!UI.f.rs) UI.err.rs = 'Choose the service this is about.'; if (!(UI.f.rt || '').trim()) UI.err.rt = 'Describe the problem before submitting.'; if (UI.err.rs || UI.err.rt) return render(); if (serverErr()) { UI.err.send = 'Couldn’t send your report. Your text is still here. Try again.'; return render(); }
+    S = load(); S.reports.push({ student: SESSION.id, service: UI.f.rs, text: UI.f.rt, ms: Date.now() }); save(); UI.f = {}; go('report', { sent: 1 }, false); toast(t('Your report has been submitted.')); render(); },
+  settings() { go('settings', {}, false); }, help() { UI.f = {}; UI.faqOpen = null; go('help'); }, faq(d) { UI.faqOpen = UI.faqOpen === +d.i ? null : +d.i; render(); },
+  saveSettings() { save(); toast(t('Settings saved.')); render(); },
+  logoutOpen() { UI.overlay = 'logout'; render(); },
+  logoutDo() { SESSION = null; setSession(null); UI.f = {}; UI.consent = false; UI.expired = false; UI.lastNotif = undefined; UI.pendingToast = { msg: t('You have been logged out.') }; go('login', {}, false); },
+  relogin() { SESSION = null; setSession(null); UI.expired = false; UI.f = {}; go('login', {}, false); },
+  sTab(d) { go(d.t); },
+  complete() { if (!need()) return; S = load(); const tk = S.tokens.find(x => x.service === staffSvc() && x.status === 'serving'); if (!tk) return; tk.status = 'served'; S.staffAt = Date.now(); save(); toast(t('Token {0} marked as served.', tk.label), t('Undo'), { type: 'staff', id: tk.id, prev: 'serving' }); render(); },
+  skipOpen() { UI.overlay = 'skip'; render(); },
+  skipDo() { if (!need()) { UI.overlay = null; return; } S = load(); const tk = S.tokens.find(x => x.service === staffSvc() && x.status === 'serving'); if (tk) { tk.status = 'skipped'; if (tk.student !== 'other') notify(tk.student, 'Your token was skipped', [], 'Token {0} · {1}', [tk.label, '$svc:' + tk.service]); S.staffAt = Date.now(); save(); UI.overlay = null; toast(t('Token {0} skipped.', tk.label), t('Undo'), { type: 'staff', id: tk.id, prev: 'serving' }); } else UI.overlay = null; render(); },
+  callNext() { if (!need()) return; S = load(); const sid = staffSvc(); const nx = S.tokens.filter(x => x.service === sid && x.status === 'waiting').sort((a, b) => a.no - b.no)[0]; if (!nx) return; nx.status = 'serving'; if (nx.student !== 'other') notify(nx.student, 'It is your turn', [], 'Token {0} · {1}', [nx.label, '$svc:' + sid]); S.staffAt = Date.now(); checkAlmost(sid); save(); toast(t('Now serving {0}. Student notified.', nx.label)); render(); },
+  closeSvcOpen() { UI.overlay = 'close'; render(); },
+  closeSvcDo() { if (!need()) { UI.overlay = null; return; } S = load(); S.manual[staffSvc()] = true; save(); UI.overlay = null; toast(t('Service closed.')); render(); },
+  reopen() { S = load(); delete S.manual[staffSvc()]; save(); toast(t('Service reopened.')); render(); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; if (el.dataset.act === 'consentTick') return; const h = H[el.dataset.act]; if (h) h(el.dataset, e); });
+document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.act === 'consentTick') H.consentTick(el.dataset, e); else if (el.dataset && el.dataset.field && el.tagName === 'SELECT') { UI.f[el.dataset.field] = el.value; UI.err = {}; UI.joinErr = null; render(); } });
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.field && el.tagName !== 'SELECT') { UI.f[el.dataset.field] = el.value; if (UI.err[el.dataset.field]) delete UI.err[el.dataset.field]; if (el.dataset.field !== 'rt') render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.overlay) H.closeOv(); if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { if (UI.route === 'login' && (UI.f.id || '').trim() && UI.f.pw) { e.preventDefault(); H.doLogin(); } else if (UI.route === 'forgot' && (UI.f.id || '').trim()) { e.preventDefault(); H.sendReset(); } } });
+/* demo controls (outside the app design) */
+document.getElementById('d-clock').onclick = () => { S = load(); if (S.clock === 'demo') S.clock = 'real'; else { S.clock = 'demo'; S.demoBase = todayAt(10, 30); S.demoStart = Date.now(); } S.lastTick = Date.now(); save(); render(); };
+document.getElementById('d-off').onclick = () => { UI.net = offline() ? null : 'offline'; render(); };
+document.getElementById('d-srv').onclick = () => { UI.net = serverErr() ? null : 'server'; render(); };
+document.getElementById('d-exp').onclick = () => { if (SESSION) { UI.expired = true; render(); } };
+document.getElementById('d-rst').onclick = () => { S = seed(); save(); UI.route = 'splash'; UI.f = {}; UI.consent = false; UI.net = null; UI.expired = false; UI.overlay = null; SESSION = null; setSession(null); render(); };
+window.addEventListener('online', () => { if (UI.net === 'offline') { UI.net = null; render(); } });
+window.addEventListener('offline', () => { UI.net = 'offline'; render(); });
+/* live loop: catch up for time away, then advance every 15 s; staff heartbeat pauses the Fee Office simulation */
+function loop() { const changed = runSim(); if (SESSION && user().role === 'staff') { S.staffAt = Date.now(); save(); } const typing = document.activeElement && document.activeElement.matches('input,textarea,select'); if ((changed || true) && !UI.overlay && !typing && !UI.loading) render(); }
+setInterval(loop, 5000);
+window.CQ = { get S() { return S; }, UI, H, go, runSim, render, t, TICK };
+if (SESSION) { UI.route = USERS[SESSION.id].role === 'staff' ? 'staff' : 'services'; }
+runSim(); render();
+</script>
+</body>
+</html>
